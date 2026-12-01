@@ -101,12 +101,11 @@ internal fun PrankStudio(ctx: Context, dial: (String, String) -> Unit, canDial: 
                     }
                     OutlinedTextField(number, { number = it }, label = { Text("Zielrufnummer oder SIP-Adresse") }, singleLine = true)
                     Button(onClick = {
-                        val available = BaresipService.uas.value.filter { it.account.aor in pool && Api.ua_isregistered(it.uap) }
+                        val available = BaresipService.uas.value.filter { Api.ua_isregistered(it.uap) }
                             .map { it.account.aor }.sorted()
-                        val last = prefs.getString("last", "")
-                        if (available.isEmpty()) notice = "Kein registriertes SIP-Konto im Pool."
+                        val id = StudioRules.nextIdentity(available, pool, prefs.getString("last", null))
+                        if (id == null) notice = "Kein registriertes SIP-Konto im Pool."
                         else if (canDial()) {
-                            val id = available[(available.indexOf(last) + 1) % available.size]
                             prefs.edit().putString("last", id).apply()
                             dial(number.trim(), id)
                         }
@@ -117,7 +116,7 @@ internal fun PrankStudio(ctx: Context, dial: (String, String) -> Unit, canDial: 
                     Button(onClick = {
                         val rng = SecureRandom()
                         val previous = prefs.getString("simLast", "")
-                        do { sim = "000" + (1..9).joinToString("") { rng.nextInt(10).toString() } } while (sim == previous)
+                        sim = StudioRules.offlineNumber(rng, previous)
                         prefs.edit().putString("simLast", sim).apply()
                         record("Simulation gestartet · $sim")
                     }, enabled = sim.isEmpty() && !dialing) { Text("Simulation starten") }
