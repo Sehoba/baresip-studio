@@ -8,11 +8,11 @@ android {
     compileSdk = 36
     ndkVersion = "28.2.13676358"
     defaultConfig {
-        applicationId = "com.tutpro.baresip"
+        applicationId = "de.sehoba.pranksim"
         minSdk = 28
         targetSdk = 36
         versionCode = 460
-        versionName = "73.0.0"
+        versionName = "1.0.0"
         @Suppress("UnstableApiUsage")
         externalNativeBuild {
             cmake {
@@ -23,7 +23,7 @@ android {
 
         ndk {
             // noinspection ChromeOsAbiSupport
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
+            abiFilters.addAll(listOf("arm64-v8a"))
         }
         vectorDrawables.useSupportLibrary = true
     }

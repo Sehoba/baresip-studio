@@ -6,6 +6,7 @@
 #include <re.h>
 #include <baresip.h>
 #include "logger.h"
+#include "board_filter.h"
 
 enum
 {
@@ -230,6 +231,7 @@ static void event_handler(enum bevent_ev ev, struct bevent *event, void *arg)
             len = re_snprintf(event_buf, sizeof event_buf, "transfer failed,%s", prm);
             break;
         case BEVENT_CALL_CLOSED:
+            board_clear(call_audio(call));
             tone = call_scode(call) ? translate_errorcode(call_scode(call)) : "";
             len = re_snprintf(event_buf, sizeof event_buf, "call closed,%s,%s", prm, tone);
             break;
@@ -493,6 +495,8 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_BaresipService_baresipStart(
         goto out;
     }
 
+    aufilt_register(baresip_aufiltl(), &board_filter);
+
     // Turn off DNS client cache (should be OK with async workers, but it not)
     dnsc_cache_max(net_dnsc(baresip_network()), 0);
 
@@ -578,6 +582,8 @@ out:
     ua_close();
     module_app_unload();
     conf_close();
+    aufilt_unregister(&board_filter);
+    board_clear(NULL);
     baresip_close();
 
     bevent_unregister(event_handler);

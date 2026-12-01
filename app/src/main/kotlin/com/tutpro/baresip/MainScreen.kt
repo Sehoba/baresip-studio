@@ -494,6 +494,11 @@ private fun MainScreen(
                         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                     )
             ) {
+                PrankStudio(ctx, { uri, identity ->
+                    spinToAor(viewModel, identity)
+                    callUri.value = uri
+                    callClick(ctx, viewModel)
+                }, { callButtonEnabled.value && !Call.inCall() })
                 TopAppBar(
                     viewModel = viewModel,
                     navController = navController,

@@ -127,7 +127,7 @@ class BaresipService: Service() {
         Log.d(TAG, "BaresipService onCreate")
 
         intent = Intent("com.tutpro.baresip.EVENT")
-        intent.setPackage("com.tutpro.baresip")
+        intent.setPackage(packageName)
 
         filesPath = filesDir.absolutePath
         pName = packageName

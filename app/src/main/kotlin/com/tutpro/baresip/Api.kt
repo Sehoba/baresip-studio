@@ -1,6 +1,7 @@
 package com.tutpro.baresip
 
 object Api {
+    external fun boardClip(call: Long, samples: ShortArray, rate: Int, gain: Float): Boolean
 
     const val VIDMODE_OFF = 0
     // const val VIDMODE_ON = 1
